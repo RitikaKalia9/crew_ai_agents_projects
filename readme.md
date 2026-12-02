@@ -1,4 +1,4 @@
-# CrewAI Agents Projects
+# CrewAI Agents Playground
 
 Three hands-on Google Colab notebooks that teach multi-agent workflows with [CrewAI](https://github.com/crewAIInc/crewAI), using Groq-hosted LLMs. Each notebook has a guided walkthrough followed by worked solutions to its "Try it yourself" exercises, with observations on what actually happened.
 
