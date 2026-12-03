@@ -20,7 +20,7 @@
 
 Every project follows the same flow: you give the crew a goal, agents take turns, and each one builds on what the one before it produced.
 
-<img src="assets/pipeline.svg" alt="Animated agent pipeline" width="100%"/>
+
 
 ```mermaid
 flowchart LR
