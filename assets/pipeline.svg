@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="200" viewBox="0 0 900 200" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="900" height="200" rx="14" fill="#0f172a"/>
+  <path id="p" d="M110 100 H290 M330 100 H510 M550 100 H730" stroke="#475569" stroke-width="3" stroke-dasharray="6 6" fill="none">
+    <animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1s" repeatCount="indefinite"/>
+  </path>
+  <g font-size="15" font-weight="600" fill="#fff" text-anchor="middle">
+    <g><rect x="20" y="60" width="150" height="80" rx="14" fill="#6366f1"><animate attributeName="opacity" values="1;.6;1" dur="3s" begin="0s" repeatCount="indefinite"/></rect><text x="95" y="96">📝 Planner</text><text x="95" y="118" font-size="12" font-weight="400">outline &amp; audience</text></g>
+    <g><rect x="250" y="60" width="150" height="80" rx="14" fill="#0ea5e9"><animate attributeName="opacity" values="1;.6;1" dur="3s" begin="1s" repeatCount="indefinite"/></rect><text x="325" y="96">✍️ Writer</text><text x="325" y="118" font-size="12" font-weight="400">drafts the article</text></g>
+    <g><rect x="480" y="60" width="150" height="80" rx="14" fill="#a855f7"><animate attributeName="opacity" values="1;.6;1" dur="3s" begin="2s" repeatCount="indefinite"/></rect><text x="555" y="96">🔍 Editor</text><text x="555" y="118" font-size="12" font-weight="400">polish &amp; guardrail</text></g>
+    <g><rect x="710" y="60" width="170" height="80" rx="14" fill="#22c55e"><animate attributeName="opacity" values="1;.6;1" dur="3s" begin="0s" repeatCount="indefinite"/></rect><text x="795" y="96">✅ Final article</text><text x="795" y="118" font-size="12" font-weight="400">Markdown download</text></g>
+  </g>
+  <circle r="7" fill="#fde047"><animateMotion dur="3s" repeatCount="indefinite" path="M170 100 H250 M400 100 H480 M630 100 H710" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
+  <circle r="7" fill="#fde047" opacity=".6"><animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M170 100 H250 M400 100 H480 M630 100 H710"/></circle>
+</svg>

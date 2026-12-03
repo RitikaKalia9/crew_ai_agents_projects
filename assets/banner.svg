@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4f46e5"><animate attributeName="stop-color" values="#4f46e5;#0ea5e9;#9333ea;#4f46e5" dur="10s" repeatCount="indefinite"/></stop>
+      <stop offset="100%" stop-color="#9333ea"><animate attributeName="stop-color" values="#9333ea;#4f46e5;#0ea5e9;#9333ea" dur="10s" repeatCount="indefinite"/></stop>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="220" rx="18" fill="url(#bg)"/>
+  <g fill="#fff" opacity="0.18">
+    <circle cx="90" cy="60" r="26"><animate attributeName="cy" values="60;40;60" dur="5s" repeatCount="indefinite"/></circle>
+    <circle cx="800" cy="170" r="34"><animate attributeName="cy" values="170;150;170" dur="6s" repeatCount="indefinite"/></circle>
+    <circle cx="700" cy="45" r="14"><animate attributeName="cy" values="45;65;45" dur="4s" repeatCount="indefinite"/></circle>
+    <circle cx="180" cy="180" r="18"><animate attributeName="cy" values="180;160;180" dur="7s" repeatCount="indefinite"/></circle>
+  </g>
+  <text x="450" y="98" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#fff">🗺️ CrewAI Agents Playground
+    <animate attributeName="opacity" from="0" to="1" dur="1.2s" fill="freeze"/>
+    <animateTransform attributeName="transform" type="translate" from="0 18" to="0 0" dur="1.2s" fill="freeze"/>
+  </text>
+  <text x="450" y="146" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" fill="#e0e7ff">Plan · Write · Support · Reach out — agents that hand work to each other
+    <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.4;1" dur="2.4s" fill="freeze"/>
+  </text>
+  <text x="450" y="188" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#c7d2fe">CrewAI  •  Groq  •  LiteLLM  •  Streamlit</text>
+</svg>
