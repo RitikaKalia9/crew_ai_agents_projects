@@ -1,147 +1,257 @@
-# CrewAI Agents Playground
+<div align="center">
 
-Three hands-on Google Colab notebooks that teach multi-agent workflows with [CrewAI](https://github.com/crewAIInc/crewAI), using Groq-hosted LLMs. Each notebook has a guided walkthrough followed by worked solutions to its "Try it yourself" exercises, with observations on what actually happened.
+<img src="assets/banner.svg" alt="CrewAI Agents Playground" width="100%"/>
 
-The same three crews also run in a **Streamlit web app** (`crew_ui/`) with a live "quest map" that shows each agent working, its thinking steps and tool calls, and the final result. See [Web UI](#web-ui-streamlit).
+**Three hands-on projects where AI agents plan, write, support and reach out, passing work along like a relay race.**
 
-## Notebooks
+![Python](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)
+![CrewAI](https://img.shields.io/badge/CrewAI-multi--agent-6366f1)
+![Groq](https://img.shields.io/badge/LLM-Groq-f55036)
+![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Colab](https://img.shields.io/badge/Notebooks-Google%20Colab-F9AB00?logo=googlecolab&logoColor=white)
 
-| # | Notebook | What it builds | Key concepts |
-|---|----------|----------------|--------------|
-| 1 | `1_research_write_article.ipynb` | Planner → Writer → Editor crew that produces an educational article | Agents (`role`, `goal`, `backstory`), Tasks (`description`, `expected_output`), sequential process, context passing, output guardrail |
-| 2 | `2_customer_support.ipynb` | Support agent + QA reviewer answering questions from a local FAQ | Custom `BaseTool`, task guardrails with retries, crew memory (optional demo) |
-| 3 | `3_tools_customer_outreach.ipynb` | Researcher + outreach writer drafting a personalized email | Optional Serper web search, custom tools with Pydantic schemas, rule-based sentiment tool, human approval gate |
+[Quick start](#-quick-start) · [Projects](#-the-three-quests) · [Web UI](#-web-ui-the-quest-map) · [Deploy](#-deploy) · [Safety](#-safety-notes)
 
-## Setup
+</div>
 
-**Requirements:** Google Colab, a free [Groq API key](https://console.groq.com/keys).
+---
 
-1. Open a notebook in Google Colab (upload it, or open it from GitHub).
-2. In Colab, go to **Secrets** (key icon) and add:
-   - `GROQ_API_KEY` (required, enable notebook access)
-   - `SERPER_API_KEY` (optional, only for live web search in Notebook 3, Exercise 3)
-3. Run the install cell:
+## 🌊 The big picture
+
+Every project follows the same flow: you give the crew a goal, agents take turns, and each one builds on what the one before it produced.
+
+<img src="assets/pipeline.svg" alt="Animated agent pipeline" width="100%"/>
+
+```mermaid
+flowchart LR
+    U([🧑 You]) -->|topic or question| C{{🧠 Crew}}
+    C --> A1[🤖 Agent 1]
+    A1 -->|context| A2[🤖 Agent 2]
+    A2 -->|context| A3[🤖 Agent 3]
+    A3 --> G{🛡️ Guardrail}
+    G -- pass --> R([✅ Result])
+    G -- fail, retry --> A2
+    T[(🔧 Tools)] -.-> A1
+    T -.-> A2
+    classDef good fill:#22c55e,color:#fff,stroke:none
+    classDef agent fill:#6366f1,color:#fff,stroke:none
+    class R good
+    class A1,A2,A3 agent
+```
+
+---
+
+## 🧭 The three quests
+
+| # | Notebook | What it builds | You will learn |
+|---|----------|----------------|----------------|
+| 1 | `1_research_write_article.ipynb` | Planner → Writer → Editor produce an article | Agents, tasks, sequential process, context passing, guardrails |
+| 2 | `2_customer_support.ipynb` | Support agent + QA reviewer answer from a local FAQ | Custom tools, guardrails with retries, memory |
+| 3 | `3_tools_customer_outreach.ipynb` | Researcher + writer draft a personalized email | Web search, Pydantic tools, human approval gate |
+
+### 📝 Quest 1: Research and write an article
+
+```mermaid
+flowchart LR
+    T([Topic]) --> P[📝 Content Planner]
+    P -->|outline| W[✍️ Content Writer]
+    W -->|draft| E[🔍 Editorial Reviewer]
+    E --> F([📄 Final article])
+    FC[🕵️ Fact Checker<br/>optional] -.-> E
+```
+
+- Guardrail checks minimum length and Markdown headings.
+- Good to know: the length instruction was not followed closely (about 1,582 words came back for an ~800-word request). With no search tool, any references are unverified, so treat output as a draft.
+
+### 🎧 Quest 2: Multi-agent customer support
+
+```mermaid
+flowchart TD
+    Q([❓ Customer question]) --> S[🎧 Support agent]
+    S -->|looks up| FAQ[(📚 FAQ tool)]
+    FAQ --> S
+    S -->|draft answer| QA[🧐 QA reviewer]
+    QA --> GR{🛡️ support_answer_guardrail}
+    GR -- valid --> OK([✅ Answer sent])
+    GR -- invalid --> RT[🔁 Retry, up to 2 times]
+    RT --> S
+```
+
+- If the FAQ has no answer (for example refund policy), the agent says so instead of guessing.
+- Memory needs an explicitly configured embedder, because Groq has no embedding model.
+
+### 💌 Quest 3: Custom tools for customer outreach
+
+```mermaid
+flowchart TD
+    L([🏢 Lead brief]) --> R[🔎 Researcher]
+    R -.->|optional| SE[(🌐 Serper search)]
+    R --> W[✉️ Outreach writer]
+    W --> ST[(😊 Sentiment tool)]
+    W --> EC[(🧾 Email structure checker)]
+    W --> D[📨 Draft email]
+    D --> H{🙋 Human types APPROVE?}
+    H -- yes --> S[[📤 Stub send, logs only]]
+    H -- no --> X([🛑 Not sent])
+```
+
+- Emails are **drafts only**. The send function is a stub that never sends anything.
+- The sentiment tool is a teaching toy: it got 2 of 5 test sentences right and fails on mixed sentiment, sarcasm and negation.
+
+---
+
+## 🚀 Quick start
+
+### Option A: Notebooks (Google Colab)
+
+1. Open a notebook in [Google Colab](https://colab.research.google.com).
+2. Add **Secrets** (key icon): `GROQ_API_KEY` (required) and `SERPER_API_KEY` (optional).
+3. Install and run top to bottom:
    ```python
    %pip -q install -U "crewai[litellm]" crewai-tools groq
    ```
-4. Run the cells top to bottom.
 
-Package versions are intentionally not pinned. After a successful run, freeze your environment (`pip freeze > requirements.txt`) for repeatability.
+Get a free Groq key at [console.groq.com/keys](https://console.groq.com/keys).
 
-## Models
+### Option B: Web UI on your computer
 
-Called through LiteLLM via Groq:
-
-- `groq/openai/gpt-oss-120b` for the main agents (notebooks 1 and 2, and the default in 3)
-- `groq/openai/gpt-oss-20b` and `groq/qwen/qwen3.8-27b` in Notebook 3 (researcher, and fallback models once the daily quota on the main one is used up)
-
-Model availability on Groq changes. If a model ID fails, list current ones with the `/openai/v1/models` call included in Notebook 3 and update the `LLM(model=...)` lines.
-
-## Notebook details
-
-### 1. Research and write an article
-- Three agents with distinct roles run in order: Content Planner, Content Writer, Editorial Reviewer.
-- Includes an `editorial_guardrail` (minimum length, Markdown headings). In the main flow it is defined but **not attached** to the task, so the notebook applies it manually to the final output.
-- Exercises: new topic, adding a Fact Checker agent, short vs long articles, one agent doing all three jobs.
-- Findings: the length instruction (~800 words) was not followed closely (1,582 words returned). With no search tool, any cited references are unverified and may be invented, so output should be treated as a draft.
-
-### 2. Multi-agent customer support
-- `CollegeSupportFAQTool` looks up answers in a small local `FAQ` dictionary (matched by key appearing in the question), so no external API is needed.
-- A QA agent reviews the support agent's draft; `support_answer_guardrail` validates it and retries up to 2 times.
-- Exercises: known vs unknown questions, extending the FAQ, forcing guardrail failure (fail-once and impossible rules), with vs without the QA task.
-- Findings: the support agent correctly says when the FAQ has no answer (e.g. refund policy). The QA reviewer was less reliable and sometimes asked for the draft or added unsupported details. Memory needs an explicitly configured embedder because Groq has no embedding model.
-
-### 3. Custom tools for customer outreach
-- `SimpleSentimentTool`: transparent keyword-count sentiment, for teaching only.
-- `EmailStructureCheckerTool`: checks for greeting, clear purpose and closing.
-- Optional `SerperDevTool` for live search; the notebook works without it using a fictional company brief.
-- Human-in-the-loop: emails are drafts only. An `APPROVE` gate with an audit log guards a **stub** send function that never actually sends anything.
-- Findings: the sentiment tool got 2 of 5 test sentences right. It fails on mixed sentiment, sarcasm and negation.
-
-## Web UI (Streamlit)
-
-`crew_ui/` runs the same three crews in the browser and visualises them as a game-style quest map.
-
-**Features**
-- Agent graph: each agent is a node that pulses while working and turns green with a ✓ when done; data packets travel along the edges as work is handed over.
-- Live thinking feed: agent start, model reasoning, tool calls (FAQ lookup, sentiment, Serper search) and tool results, streamed from CrewAI's event bus.
-- XP bar, levels and achievement badges that update as the crew runs.
-- Expandable output of every agent, plus the final result with a Markdown download.
-- Options: Fact Checker agent (project 1), QA reviewer with guardrail (project 2), Serper search (project 3), and an optional Deep planning mode where agents write a plan first.
-- API keys are read from `.env` and never shown in the interface.
-
-**Run locally (Windows PowerShell)**
 ```powershell
 cd crew_ui
 python -m venv venv
 venv\Scripts\activate
 python -m pip install -r requirements.txt
-copy .env.example .env      # then add your GROQ_API_KEY to .env
+copy .env.example .env      # add your GROQ_API_KEY inside
 python -m streamlit run app.py
 ```
-Use Python 3.10 to 3.12. On macOS/Linux, activate with `source venv/bin/activate`.
-If `pip.exe` or `streamlit.exe` is blocked by a device policy, always call them through `python -m`, as above.
 
-**UI files**
+macOS or Linux: activate with `source venv/bin/activate`. If `pip.exe` or `streamlit.exe` is blocked, always call them through `python -m`.
+
+```mermaid
+flowchart LR
+    A[1. Create venv] --> B[2. pip install] --> C[3. Add .env key] --> D[4. streamlit run] --> E([🌐 localhost:8501])
+```
+
+> **Seeing `No module named 'crewai'`?** You installed into a different Python than the one running Streamlit. Activate the venv first, then run `python -m pip install -r requirements.txt` again.
+
+---
+
+## 🗺️ Web UI: the quest map
+
+`crew_ui/` runs the same three crews in a browser as a game-style map.
+
+- 🟣 Each agent is a node that **pulses** while working and turns **green with a ✓** when done.
+- ✨ Data packets travel along the edges as work is handed over.
+- 💭 A live feed streams agent starts, model replies, tool calls and results from CrewAI's event bus.
+- 🏆 XP bar, levels and achievement badges update as the crew runs.
+- 📥 Expand every agent's output, then download the final result as Markdown.
+- 🎛️ Options: Fact Checker (quest 1), QA reviewer (quest 2), Serper search (quest 3), Deep planning mode.
+
+```mermaid
+sequenceDiagram
+    participant You
+    participant UI as Streamlit UI
+    participant Crew as CrewAI crew
+    participant LLM as Groq LLM
+    You->>UI: Launch quest
+    UI->>Crew: kickoff()
+    loop each agent
+        Crew->>LLM: prompt + context
+        LLM-->>Crew: reply or tool call
+        Crew-->>UI: event (thinking, tool use)
+        UI-->>You: node pulses, feed updates
+    end
+    Crew-->>UI: final result
+    UI-->>You: ✅ result + download
+```
 
 | File | Purpose |
 |------|---------|
-| `crew_ui/app.py` | Streamlit interface, run loop and result display |
+| `crew_ui/app.py` | Streamlit interface, run loop, result display |
 | `crew_ui/crews.py` | Builds the three crews (agents, tasks, tools, guardrail) |
-| `crew_ui/events.py` | Forwards CrewAI events (thinking, tool use) to the UI |
+| `crew_ui/events.py` | Forwards CrewAI events to the UI |
 | `crew_ui/ui_graph.py` | Renders the animated quest map (HTML/SVG) |
 | `crew_ui/requirements.txt` | Dependencies |
-| `crew_ui/.env.example` | Template for your keys (copy to `.env`, never commit `.env`) |
+| `crew_ui/.env.example` | Key template (copy to `.env`, never commit `.env`) |
 
-### Deploy on Streamlit Community Cloud
-1. Push this repo to GitHub and sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
-2. Click **Create app**, choose this repository and branch `main`, and set **Main file path** to `crew_ui/app.py`.
-3. Under **Advanced settings**, select **Python 3.12** and add your secrets:
+---
+
+## ☁️ Deploy
+
+```mermaid
+flowchart LR
+    G[📤 Push to GitHub] --> S[🔑 share.streamlit.io]
+    S --> M[📄 Main file: crew_ui/app.py]
+    M --> P[🐍 Python 3.12 + Secrets]
+    P --> D([🚀 Deploy])
+    D -. git push .-> D
+```
+
+1. Push the repo to GitHub and sign in at [share.streamlit.io](https://share.streamlit.io).
+2. **Create app**, pick the repo and branch `main`, set **Main file path** to `crew_ui/app.py`.
+3. In **Advanced settings** choose **Python 3.12** and add secrets:
    ```toml
    GROQ_API_KEY = "your_groq_key"
    # SERPER_API_KEY = "optional"
    ```
-4. Click **Deploy**. Later `git push` commits redeploy automatically.
+4. Click **Deploy**. Later pushes redeploy automatically.
 
-Deployment notes:
-- A key stored in Secrets is shared by every visitor and counts against your Groq quota. For a public app, leave it out and let visitors paste their own key in the sidebar, or restrict viewers by email in the app's Share settings.
-- Live events use one global queue, so two people running a crew at the same time will see mixed activity. Fine for a demo; it needs per-session routing for real multi-user use.
-- CrewAI is a heavy install. If the free tier runs out of memory, deploy to a host with more RAM (e.g. Hugging Face Spaces with Docker or Render).
+**Heads up**
+- A key in Secrets is shared by all visitors and uses your Groq quota. For public apps, let visitors paste their own key, or restrict viewers by email.
+- Live events use one global queue, so two simultaneous runs will mix activity. Fine for a demo.
+- CrewAI is heavy. If the free tier runs out of memory, try Hugging Face Spaces (Docker) or Render.
 
-## Safety notes
+---
 
-- Outreach emails are **drafts only**. Nothing is sent automatically; keep it that way for normal learning use.
+## 🤖 Models
+
+Called through LiteLLM via Groq:
+
+| Model | Used for |
+|-------|----------|
+| `groq/openai/gpt-oss-120b` | Main agents (notebooks 1 and 2, default in 3) |
+| `groq/openai/gpt-oss-20b` | Researcher in notebook 3 |
+| `groq/qwen/qwen3.8-27b` | Fallback once the daily quota is used up |
+
+Model availability on Groq changes. If an ID fails, list current models with the `/openai/v1/models` call in Notebook 3 and update the `LLM(model=...)` lines.
+
+---
+
+## 🛡️ Safety notes
+
+- Outreach emails are **drafts only**. Nothing is sent automatically.
 - Never store passwords, API keys, payment details or sensitive personal data in agent memory.
-- Example companies and people (CampusHelp, Northstar Learning, Aarav Mehta) are fictional. Exercise 3 in Notebook 3 uses a real public organisation purely for search comparison.
+- Example companies and people (CampusHelp, Northstar Learning, Aarav Mehta) are fictional.
 - Outputs from agents without search tools are unverified. Check facts before using them.
 
-## Repository structure
+## ⚠️ Known limitations
+
+- Notebooks use `google.colab.userdata`; to run locally, replace it with `os.environ["GROQ_API_KEY"]`.
+- Notebooks use top-level `await` (`kickoff_async`), which works in Jupyter or Colab but not plain scripts.
+- Groq free-tier rate limits apply (Notebook 1 uses a 60 s cooldown between runs).
+- Web UI: only one crew run at a time per server; project 1 shows fewer thinking steps because `gpt-oss` hidden reasoning is not exposed.
+
+## 📁 Repository structure
 
 ```
 crew_ai_agents_projects/
+├── assets/
+│   ├── banner.svg
+│   └── pipeline.svg
 ├── 1_research_write_article.ipynb
 ├── 2_customer_support.ipynb
 ├── 3_tools_customer_outreach.ipynb
 ├── readme.md
 └── crew_ui/
-    ├── app.py
-    ├── crews.py
-    ├── events.py
-    ├── ui_graph.py
+    ├── app.py  crews.py  events.py  ui_graph.py
     ├── requirements.txt
     ├── .env.example
     └── .gitignore
 ```
 
-## Known limitations
+<div align="center">
 
-- Notebooks use `google.colab.userdata`, so they run as-is only in Colab. To run locally, replace it with `os.environ["GROQ_API_KEY"]`.
-- Groq free-tier rate limits apply. Notebook 1 uses a 60 s cooldown between runs for this reason.
-- Notebooks use top-level `await` (`kickoff_async`), which works in Colab/Jupyter but not in plain Python scripts.
-- Saved cell outputs make the notebooks large (Notebook 1 is about 2 MB).
-- Web UI: thinking steps come from the model's visible replies and CrewAI events. Hidden reasoning from `gpt-oss` is not exposed through CrewAI, so projects without tools (project 1) show fewer steps.
-- Web UI: only one crew run at a time is supported per server (see deployment notes).
+**Tech stack:** Python · CrewAI · crewai-tools · LiteLLM · Groq · Pydantic · pandas · Streamlit · Google Colab
 
-## Tech stack
+*Built to learn how agents think, hand off work and stay accountable.* ✨
 
-Python, CrewAI, crewai-tools, LiteLLM, Groq API, Pydantic, pandas, Streamlit, Google Colab.
+</div>
